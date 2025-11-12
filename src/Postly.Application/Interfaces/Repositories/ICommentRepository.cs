@@ -1,6 +1,6 @@
 using Postly.Domain.Entities;
 
-namespace Postly.Domain.Interfaces;
+namespace Postly.Application.Interfaces.Repositories;
 
 public interface ICommentRepository
 {
