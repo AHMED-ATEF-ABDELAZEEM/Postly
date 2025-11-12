@@ -1,3 +1,5 @@
+using Postly.Application.Interfaces.Services;
+using Postly.Application.Service;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
