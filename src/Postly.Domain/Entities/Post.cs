@@ -7,6 +7,8 @@ public class Post : BaseEntity
     public string? ImageUrl { get; set; }
     public bool IsPublished { get; set; }
     public DateTime? PublishedAt { get; set; }
+    public int NumberOfLikes { get; set; }
+    public int NumberOfComments { get; set; }
 
     // Foreign key
     public string UserId { get; set; } = string.Empty;
