@@ -10,6 +10,7 @@ public static class DependencyInjection
     {
         // Register application services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPostService, PostService>();
 
         // Add other services here as needed
         

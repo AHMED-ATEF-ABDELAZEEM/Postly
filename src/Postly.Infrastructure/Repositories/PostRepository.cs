@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Postly.Application.Contracts.Post.Responses;
 using Postly.Application.Interfaces.Repositories;
 using Postly.Domain.Entities;
 using Postly.Infrastructure.Persistence;
@@ -23,13 +24,27 @@ public class PostRepository : IPostRepository
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
-    public async Task<IEnumerable<Post>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<PostResponse>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Posts
+            .Where(p => !p.IsDeleted && p.IsPublished)
             .Include(p => p.User)
-            .Include(p => p.Likes)
-            .Include(p => p.Comments)
-            .OrderByDescending(p => p.CreatedAt)
+            .OrderByDescending(p => p.PublishedAt ?? p.CreatedAt)
+            .Select(p => new PostResponse
+            {
+                Id = p.Id,
+                Title = p.Title,
+                Content = p.Content,
+                ImageUrl = p.ImageUrl,
+                NumberOfLikes = p.NumberOfLikes,
+                NumberOfComments = p.NumberOfComments,
+                Author = new AuthorResponse
+                {
+                    UserId = p.UserId,
+                    UserName = p.User.FirstName + " " + p.User.LastName,
+                    ProfilePictureUrl = p.User.ProfilePictureUrl
+                }
+            })
             .ToListAsync(cancellationToken);
     }
 
