@@ -48,11 +48,16 @@ public class PostRepository : IPostRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Post> AddAsync(Post post, CancellationToken cancellationToken = default)
+    public async Task<bool> IsTitleExistsAsync(string title, CancellationToken cancellationToken = default)
+    {
+        return await _context.Posts
+            .AnyAsync(p => p.Title.ToLower() == title.ToLower() && !p.IsDeleted, cancellationToken);
+    }
+
+    public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
     {
         await _context.Posts.AddAsync(post, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
-        return post;
     }
 
     public async Task UpdateAsync(Post post, CancellationToken cancellationToken = default)

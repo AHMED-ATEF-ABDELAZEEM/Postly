@@ -5,10 +5,10 @@ public class Post : BaseEntity
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
-    public bool IsPublished { get; set; }
+    public bool IsPublished { get; set; } = false;
     public DateTime? PublishedAt { get; set; }
-    public int NumberOfLikes { get; set; }
-    public int NumberOfComments { get; set; }
+    public int NumberOfLikes { get; set; } = 0;
+    public int NumberOfComments { get; set; } = 0;
 
     // Foreign key
     public string UserId { get; set; } = string.Empty;

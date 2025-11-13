@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Postly.Application.Common.Result;
+using Postly.Application.Contracts.Post.Requests;
 using Postly.Application.Contracts.Post.Responses;
 
 namespace Postly.Application.Interfaces.Services
 {
     public interface IPostService
     {
-        public Task<IEnumerable<PostResponse>> GetAllPostsAsync(CancellationToken cancellationToken = default);
+        Task<IEnumerable<PostResponse>> GetAllPostsAsync(CancellationToken cancellationToken = default);
+        Task<Result> CreatePostAsync(string userId, PostRequest request, CancellationToken cancellationToken = default);
     }
 }
