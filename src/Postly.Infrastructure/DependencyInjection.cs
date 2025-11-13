@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Postly.Application.Interfaces.Repositories;
 using Postly.Domain.Entities;
 using Postly.Infrastructure.Persistence;
+using Postly.Infrastructure.Repositories;
 
 namespace Postly.Infrastructure;
 
@@ -38,8 +40,8 @@ public static class DependencyInjection
         .AddEntityFrameworkStores<ApplicationDbContext>()
         .AddDefaultTokenProviders();
 
-        // Add repositories here when implemented
-        // services.AddScoped<IPostRepository, PostRepository>();
+        // Add repositories
+        services.AddScoped<IPostRepository, PostRepository>();
         // services.AddScoped<ILikeRepository, LikeRepository>();
         // services.AddScoped<ICommentRepository, CommentRepository>();
         // services.AddScoped<IReplyCommentRepository, ReplyCommentRepository>();
