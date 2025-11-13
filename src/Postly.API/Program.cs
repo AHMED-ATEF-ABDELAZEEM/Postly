@@ -1,5 +1,5 @@
-using Postly.Application.Interfaces.Services;
-using Postly.Application.Service;
+using Postly.Application;
+using Postly.Infrastructure;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +9,11 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Register Infrastructure layer (DbContext, Identity, Repositories)
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// Register Application layer services
+builder.Services.AddApplication();
 
 var app = builder.Build();
 
@@ -21,6 +26,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
