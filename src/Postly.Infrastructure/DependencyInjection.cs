@@ -42,8 +42,8 @@ public static class DependencyInjection
 
         // Add repositories
         services.AddScoped<IPostRepository, PostRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
         // services.AddScoped<ILikeRepository, LikeRepository>();
-        // services.AddScoped<ICommentRepository, CommentRepository>();
         // services.AddScoped<IReplyCommentRepository, ReplyCommentRepository>();
 
         return services;

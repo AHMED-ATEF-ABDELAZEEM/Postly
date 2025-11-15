@@ -86,6 +86,12 @@ public class PostRepository : IPostRepository
             .AnyAsync(p => p.Title.ToLower() == title.ToLower() && p.Id != currentPostId && !p.IsDeleted, cancellationToken);
     }
 
+    public async Task<bool> IsPostExistsAsync(Guid postId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Posts
+            .AnyAsync(p => p.Id == postId && !p.IsDeleted, cancellationToken);
+    }
+
     public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
     {
         await _context.Posts.AddAsync(post, cancellationToken);
@@ -106,5 +112,15 @@ public class PostRepository : IPostRepository
             _context.Posts.Remove(post);
             await _context.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    public async Task IncreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)
+    {
+        await _context.Posts
+            .Where(x => x.Id == postId)
+            .ExecuteUpdateAsync(
+                x => x.SetProperty(p => p.NumberOfComments, p => p.NumberOfComments + 1),
+                cancellationToken
+            );
     }
 }
