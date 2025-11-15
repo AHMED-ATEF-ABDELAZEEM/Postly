@@ -92,6 +92,32 @@ namespace Postly.Application.Service
             return Result.Success();
         }
 
+        public async Task<Result> PublishPostAsync(Guid postId, CancellationToken cancellationToken = default)
+        {
+            // Check if post exists
+            var post = await _postRepository.GetByIdAsync(postId, cancellationToken);
+            if (post == null)
+            {
+                return Result.Failure(PostError.NotFound);
+            }
+
+            // Check if already published
+            if (post.IsPublished)
+            {
+                return Result.Success();
+            }
+
+            // Publish the post
+            post.IsPublished = true;
+            post.PublishedAt = DateTime.UtcNow;
+            post.UpdatedAt = DateTime.UtcNow;
+
+            // Update post in repository
+            await _postRepository.UpdateAsync(post, cancellationToken);
+
+            return Result.Success();
+        }
+
         public async Task<Result> DeletePostAsync(Guid postId, CancellationToken cancellationToken = default)
         {
             // Check if post exists
