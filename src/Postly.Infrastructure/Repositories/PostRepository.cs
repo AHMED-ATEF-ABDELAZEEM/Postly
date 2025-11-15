@@ -54,6 +54,12 @@ public class PostRepository : IPostRepository
             .AnyAsync(p => p.Title.ToLower() == title.ToLower() && !p.IsDeleted, cancellationToken);
     }
 
+    public async Task<bool> IsTitleExistsForOtherPostAsync(string title, Guid currentPostId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Posts
+            .AnyAsync(p => p.Title.ToLower() == title.ToLower() && p.Id != currentPostId && !p.IsDeleted, cancellationToken);
+    }
+
     public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
     {
         await _context.Posts.AddAsync(post, cancellationToken);

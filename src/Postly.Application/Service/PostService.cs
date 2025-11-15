@@ -49,5 +49,33 @@ namespace Postly.Application.Service
 
             return Result.Success();
         }
+
+        public async Task<Result> UpdatePostAsync(Guid postId, PostRequest request, CancellationToken cancellationToken = default)
+        {
+            // Check if post exists
+            var post = await _postRepository.GetByIdAsync(postId, cancellationToken);
+            if (post == null)
+            {
+                return Result.Failure(PostError.NotFound);
+            }
+
+            // Check if new title already exists in another post
+            var titleExists = await _postRepository.IsTitleExistsForOtherPostAsync(request.Title, postId, cancellationToken);
+            if (titleExists)
+            {
+                return Result.Failure(PostError.DuplicatedTitle);
+            }
+
+            // Update post properties
+            post.Title = request.Title;
+            post.Content = request.Content;
+            post.ImageUrl = request.ImageUrl;
+            post.UpdatedAt = DateTime.UtcNow;
+
+            // Update post in repository
+            await _postRepository.UpdateAsync(post, cancellationToken);
+
+            return Result.Success();
+        }
     }
 }

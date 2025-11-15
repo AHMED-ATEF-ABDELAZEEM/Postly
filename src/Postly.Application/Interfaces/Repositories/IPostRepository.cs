@@ -8,6 +8,7 @@ public interface IPostRepository
     Task<Post?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IEnumerable<PostResponse>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<bool> IsTitleExistsAsync(string title, CancellationToken cancellationToken = default);
+    Task<bool> IsTitleExistsForOtherPostAsync(string title, Guid currentPostId, CancellationToken cancellationToken = default);
     Task AddAsync(Post post, CancellationToken cancellationToken = default);
     Task UpdateAsync(Post post, CancellationToken cancellationToken = default);
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);

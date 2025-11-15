@@ -12,5 +12,6 @@ namespace Postly.Application.Interfaces.Services
     {
         Task<IEnumerable<PostResponse>> GetAllPostsAsync(CancellationToken cancellationToken = default);
         Task<Result> CreatePostAsync(string userId, PostRequest request, CancellationToken cancellationToken = default);
+        Task<Result> UpdatePostAsync(Guid postId, PostRequest request, CancellationToken cancellationToken = default);
     }
 }
