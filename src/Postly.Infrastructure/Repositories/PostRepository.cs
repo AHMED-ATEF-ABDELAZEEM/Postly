@@ -24,6 +24,32 @@ public class PostRepository : IPostRepository
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
+    public async Task<PostDetailsResponse?> GetPostDetailsByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Posts
+            .Where(p => p.Id == id && !p.IsDeleted)
+            .Select(p => new PostDetailsResponse
+            {
+                Id = p.Id,
+                Title = p.Title,
+                Content = p.Content,
+                ImageUrl = p.ImageUrl,
+                IsPublished = p.IsPublished,
+                PublishedAt = p.PublishedAt,
+                NumberOfLikes = p.NumberOfLikes,
+                NumberOfComments = p.NumberOfComments,
+                CreatedAt = p.CreatedAt,
+                UpdatedAt = p.UpdatedAt,
+                Author = new AuthorResponse
+                {
+                    UserId = p.UserId,
+                    UserName = p.User.FirstName + " " + p.User.LastName,
+                    ProfilePictureUrl = p.User.ProfilePictureUrl
+                }
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<PostResponse>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Posts

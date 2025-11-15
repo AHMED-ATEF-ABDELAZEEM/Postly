@@ -26,6 +26,20 @@ namespace Postly.Application.Service
             return await _postRepository.GetAllAsync(cancellationToken);
         }
 
+        public async Task<Result<PostDetailsResponse>> GetPostByIdAsync(Guid postId, CancellationToken cancellationToken = default)
+        {
+            // Get post details by ID from repository
+            var postDetails = await _postRepository.GetPostDetailsByIdAsync(postId, cancellationToken);
+            
+            // Check if post exists
+            if (postDetails == null)
+            {
+                return Result.Failure<PostDetailsResponse>(PostError.NotFound);
+            }
+
+            return Result.Success(postDetails);
+        }
+
         public async Task<Result> CreatePostAsync(string userId, PostRequest request, CancellationToken cancellationToken = default)
         {
             // Check if title already exists
@@ -70,6 +84,25 @@ namespace Postly.Application.Service
             post.Title = request.Title;
             post.Content = request.Content;
             post.ImageUrl = request.ImageUrl;
+            post.UpdatedAt = DateTime.UtcNow;
+
+            // Update post in repository
+            await _postRepository.UpdateAsync(post, cancellationToken);
+
+            return Result.Success();
+        }
+
+        public async Task<Result> DeletePostAsync(Guid postId, CancellationToken cancellationToken = default)
+        {
+            // Check if post exists
+            var post = await _postRepository.GetByIdAsync(postId, cancellationToken);
+            if (post == null)
+            {
+                return Result.Failure(PostError.NotFound);
+            }
+
+            // Soft delete - set IsDeleted flag and UpdatedAt
+            post.IsDeleted = true;
             post.UpdatedAt = DateTime.UtcNow;
 
             // Update post in repository
