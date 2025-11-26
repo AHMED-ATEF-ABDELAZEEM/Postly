@@ -14,9 +14,10 @@ public class CommentRepository : ICommentRepository
         _context = context;
     }
 
-    public Task<Comment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Comment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return await _context.Comments
+            .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted, cancellationToken);
     }
 
     public Task<IEnumerable<Comment>> GetByPostIdAsync(Guid postId, CancellationToken cancellationToken = default)

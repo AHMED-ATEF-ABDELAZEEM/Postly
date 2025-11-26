@@ -43,4 +43,28 @@ public class CommentService : ICommentService
 
         return Result.Success();
     }
+
+    public async Task<Result> UpdateCommentAsync(Guid commentId, string userId, UpdateCommentRequest request, CancellationToken cancellationToken = default)
+    {
+        // Get the comment
+        var comment = await _commentRepository.GetByIdAsync(commentId, cancellationToken);
+        if (comment == null || comment.IsDeleted)
+        {
+            return Result.Failure(CommentError.NotFound);
+        }
+
+        // Check if user is the owner of the comment
+        if (comment.UserId != userId)
+        {
+            return Result.Failure(CommentError.Unauthorized);
+        }
+
+        // Update comment content
+        comment.Content = request.Content;
+
+        // Update comment in repository
+        await _commentRepository.UpdateAsync(comment, cancellationToken);
+
+        return Result.Success();
+    }
 }
