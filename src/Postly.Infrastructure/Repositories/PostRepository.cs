@@ -84,11 +84,13 @@ public class PostRepository : GenericRepository<Post>, IPostRepository
 
     public async Task IncreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)
     {
-        await _context.Posts
-            .Where(x => x.Id == postId)
-            .ExecuteUpdateAsync(
-                x => x.SetProperty(p => p.NumberOfComments, p => p.NumberOfComments + 1),
-                cancellationToken
-            );
+        var post = await GetByIdAsync(postId, cancellationToken);
+        post.NumberOfComments += 1;
+    }
+
+    public async Task DecreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)
+    {
+        var post = await GetByIdAsync(postId, cancellationToken);
+        post.NumberOfComments -= 1;
     }
 }

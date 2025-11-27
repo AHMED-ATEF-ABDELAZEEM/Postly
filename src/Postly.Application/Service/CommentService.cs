@@ -46,6 +46,21 @@ public class CommentService : ICommentService
         return Result.Success();
     }
 
+    public async Task<Result> DeleteCommentAsync(Guid commentId, string userId, CancellationToken cancellationToken = default)
+    {
+        var comment = await _unitOfWork.Comments.GetByIdAsync(commentId, cancellationToken);
+        if (comment is null) return Result.Failure(CommentError.NotFound);
+        if (comment.UserId != userId)
+        {
+            return Result.Failure(CommentError.Unauthorized);
+        }
+        await _unitOfWork.Comments.DeleteAsync(commentId, cancellationToken);
+        await _unitOfWork.Posts.DecreaseCommentCountAsync(comment.PostId, cancellationToken);
+        await _unitOfWork.SaveChangesAsync();
+
+        return Result.Success();
+    }
+
     public async Task<Result> UpdateCommentAsync(Guid commentId, string userId, UpdateCommentRequest request, CancellationToken cancellationToken = default)
     {
         // Get the comment

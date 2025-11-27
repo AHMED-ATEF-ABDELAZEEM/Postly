@@ -15,4 +15,5 @@ public interface IPostRepository : IGenericRepository<Post>
     // Task UpdateAsync(Post post, CancellationToken cancellationToken = default);
     // Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
     Task IncreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default);
+    Task DecreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default);
 }
