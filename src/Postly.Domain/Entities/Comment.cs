@@ -3,6 +3,7 @@ namespace Postly.Domain.Entities;
 public class Comment : BaseEntity
 {
     public string Content { get; set; } = string.Empty;
+    public int NumberOfReplies { get; set; } = 0;
 
     // Foreign keys
     public string UserId { get; set; } = string.Empty;

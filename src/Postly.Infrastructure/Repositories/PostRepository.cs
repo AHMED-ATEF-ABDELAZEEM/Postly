@@ -85,12 +85,18 @@ public class PostRepository : GenericRepository<Post>, IPostRepository
     public async Task IncreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)
     {
         var post = await GetByIdAsync(postId, cancellationToken);
-        post.NumberOfComments += 1;
+        if (post != null)
+        {
+            post.NumberOfComments += 1;
+        }
     }
 
     public async Task DecreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)
     {
         var post = await GetByIdAsync(postId, cancellationToken);
-        post.NumberOfComments -= 1;
+        if (post != null)
+        {
+            post.NumberOfComments -= 1;
+        }
     }
 }

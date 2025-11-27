@@ -1,6 +1,7 @@
 using Postly.Application.Common.Errors;
 using Postly.Application.Common.Result;
 using Postly.Application.Contracts.Comment.Requests;
+using Postly.Application.Contracts.Comment.Responses;
 using Postly.Application.Interfaces;
 using Postly.Application.Interfaces.Repositories;
 using Postly.Application.Interfaces.Services;
@@ -59,6 +60,19 @@ public class CommentService : ICommentService
         await _unitOfWork.SaveChangesAsync();
 
         return Result.Success();
+    }
+
+    public async Task<Result<IEnumerable<CommentResponse>>> GetCommentsByPostIdAsync(Guid postId, CancellationToken cancellationToken = default)
+    {
+        // Check if post exists
+        var postExists = await _unitOfWork.Posts.IsPostExistsAsync(postId, cancellationToken);
+        if (!postExists)
+        {
+            return Result.Failure<IEnumerable<CommentResponse>>(PostError.NotFound);
+        }
+
+        var comments = await _unitOfWork.Comments.GetCommentsByPostIdAsync(postId, cancellationToken);
+        return Result.Success(comments);
     }
 
     public async Task<Result> UpdateCommentAsync(Guid commentId, string userId, UpdateCommentRequest request, CancellationToken cancellationToken = default)
