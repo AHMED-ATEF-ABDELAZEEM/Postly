@@ -6,22 +6,12 @@ using Postly.Infrastructure.Persistence;
 
 namespace Postly.Infrastructure.Repositories;
 
-public class PostRepository : IPostRepository
+public class PostRepository : GenericRepository<Post>, IPostRepository
 {
-    private readonly ApplicationDbContext _context;
 
-    public PostRepository(ApplicationDbContext context)
+    public PostRepository(ApplicationDbContext context) : base(context)
     {
-        _context = context;
-    }
 
-    public async Task<Post?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        return await _context.Posts
-            .Include(p => p.User)
-            .Include(p => p.Likes)
-            .Include(p => p.Comments)
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
     public async Task<PostDetailsResponse?> GetPostDetailsByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -90,28 +80,6 @@ public class PostRepository : IPostRepository
     {
         return await _context.Posts
             .AnyAsync(p => p.Id == postId && !p.IsDeleted, cancellationToken);
-    }
-
-    public async Task AddAsync(Post post, CancellationToken cancellationToken = default)
-    {
-        await _context.Posts.AddAsync(post, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task UpdateAsync(Post post, CancellationToken cancellationToken = default)
-    {
-        _context.Posts.Update(post);
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        var post = await _context.Posts.FindAsync(id, cancellationToken);
-        if (post != null)
-        {
-            _context.Posts.Remove(post);
-            await _context.SaveChangesAsync(cancellationToken);
-        }
     }
 
     public async Task IncreaseCommentCountAsync(Guid postId, CancellationToken cancellationToken = default)

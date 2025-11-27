@@ -1,6 +1,7 @@
 using Postly.Application.Common.Errors;
 using Postly.Application.Common.Result;
 using Postly.Application.Contracts.Comment.Requests;
+using Postly.Application.Interfaces;
 using Postly.Application.Interfaces.Repositories;
 using Postly.Application.Interfaces.Services;
 using Postly.Domain.Entities;
@@ -9,19 +10,18 @@ namespace Postly.Application.Service;
 
 public class CommentService : ICommentService
 {
-    private readonly ICommentRepository _commentRepository;
-    private readonly IPostRepository _postRepository;
+    
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CommentService(ICommentRepository commentRepository, IPostRepository postRepository)
+    public CommentService(IUnitOfWork unitOfWork)
     {
-        _commentRepository = commentRepository;
-        _postRepository = postRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<Result> AddCommentAsync(string userId, CommentRequest request, CancellationToken cancellationToken = default)
     {
         // Check if post exists
-        var postExists = await _postRepository.IsPostExistsAsync(request.PostId, cancellationToken);
+        var postExists = await _unitOfWork.Posts.IsPostExistsAsync(request.PostId, cancellationToken);
         if (!postExists)
         {
             return Result.Failure(PostError.NotFound);
@@ -36,10 +36,12 @@ public class CommentService : ICommentService
         };
 
         // Add comment to repository
-        await _commentRepository.AddAsync(comment, cancellationToken);
+        await _unitOfWork.Comments.AddAsync(comment, cancellationToken);
 
         // Increment post comment count
-        await _postRepository.IncreaseCommentCountAsync(request.PostId, cancellationToken);
+        await _unitOfWork.Posts.IncreaseCommentCountAsync(request.PostId, cancellationToken);
+
+        await _unitOfWork.SaveChangesAsync();
 
         return Result.Success();
     }
@@ -47,7 +49,7 @@ public class CommentService : ICommentService
     public async Task<Result> UpdateCommentAsync(Guid commentId, string userId, UpdateCommentRequest request, CancellationToken cancellationToken = default)
     {
         // Get the comment
-        var comment = await _commentRepository.GetByIdAsync(commentId, cancellationToken);
+        var comment = await _unitOfWork.Comments.GetByIdAsync(commentId, cancellationToken);
         if (comment == null || comment.IsDeleted)
         {
             return Result.Failure(CommentError.NotFound);
@@ -63,7 +65,9 @@ public class CommentService : ICommentService
         comment.Content = request.Content;
 
         // Update comment in repository
-        await _commentRepository.UpdateAsync(comment, cancellationToken);
+        await _unitOfWork.Comments.UpdateAsync(comment, cancellationToken);
+
+        await _unitOfWork.SaveChangesAsync();
 
         return Result.Success();
     }

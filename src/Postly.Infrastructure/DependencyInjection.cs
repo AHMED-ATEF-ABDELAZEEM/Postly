@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Postly.Application.Interfaces;
 using Postly.Application.Interfaces.Repositories;
 using Postly.Domain.Entities;
 using Postly.Infrastructure.Persistence;
 using Postly.Infrastructure.Repositories;
-
 namespace Postly.Infrastructure;
 
 public static class DependencyInjection
@@ -39,6 +39,9 @@ public static class DependencyInjection
         })
         .AddEntityFrameworkStores<ApplicationDbContext>()
         .AddDefaultTokenProviders();
+
+        // Register Unit of Work
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // Add repositories
         services.AddScoped<IPostRepository, PostRepository>();
